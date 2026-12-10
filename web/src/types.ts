@@ -14,8 +14,8 @@ export interface DeepWorkSession {
 
 export type DayType = 'normal' | 'rest' | 'vacation' | 'travel' | 'school'
 
-/** Planned rest (blue) vs life day-off that wasn't the plan (e.g. verhuizen). */
-export type DayOffKind = 'planned' | 'other'
+/** Planned rest (blue), life day-off that wasn't the plan (teal), or a full day on one project (gold). */
+export type DayOffKind = 'planned' | 'other' | 'project'
 
 export interface DailyEntry {
   date: string
@@ -33,7 +33,7 @@ export interface DailyEntry {
   dayType?: DayType
   /** Only when dayType is rest: intended rest vs other day off. */
   dayOffKind?: DayOffKind
-  /** Short reason when dayOffKind is other (verhuizen, ziek, …). */
+  /** Reason (other: verhuizen, ziek, …) or project name (project). */
   dayOffLabel?: string
   sessions?: DeepWorkSession[]
   avgFocus?: number

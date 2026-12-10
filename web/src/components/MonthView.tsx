@@ -33,6 +33,10 @@ import {
 import {
   REST_WORK_FIELD_SET,
   REST_WORK_FIELDS,
+  PROJECT_STRIPE_BG,
+  PROJECT_STRIPE_TEXT,
+  getDayOffKind,
+  getDayOffLabel,
   isRestDay,
   restStripeBg,
   restStripeTitle,
@@ -176,8 +180,12 @@ export function MonthView({
               const isVacation = isVacationDay(entry)
               const isRest = isRestDay(entry)
               const isSchool = isSchoolDay(entry)
-              const specialStyle =
-                isRest || entry.dayType === 'travel' ? getRestStyle(theme) : null
+              const isProject = isRest && getDayOffKind(entry) === 'project'
+              const specialStyle = isProject
+                ? { bg: PROJECT_STRIPE_BG, text: PROJECT_STRIPE_TEXT }
+                : isRest || entry.dayType === 'travel'
+                  ? getRestStyle(theme)
+                  : null
 
               return (
                 <tr
@@ -193,6 +201,7 @@ export function MonthView({
                     className={`${stickyCell} left-0 border-r border-[var(--color-border)] text-center font-mono text-[var(--color-text)] ${isToday ? '!bg-[var(--color-accent-soft)]' : stickyBg}`}
                     style={{
                       background: specialStyle?.bg,
+                      color: isProject ? PROJECT_STRIPE_TEXT : undefined,
                       opacity: isMayMemorial ? memorialCellOpacity : 1,
                     }}
                   >
@@ -202,6 +211,7 @@ export function MonthView({
                     className={`${stickyCell} left-8 border-r border-[var(--color-border)] text-center text-[var(--color-muted)] ${isToday ? '!bg-[var(--color-accent-soft)]' : specialStyle?.bg ? '' : stickyBg}`}
                     style={{
                       background: specialStyle?.bg,
+                      color: isProject ? PROJECT_STRIPE_TEXT : undefined,
                       opacity: isMayMemorial ? memorialCellOpacity : 1,
                     }}
                   >
@@ -224,13 +234,16 @@ export function MonthView({
                           className="p-0"
                         >
                           <div
-                            className="h-full min-h-[16px] rounded-none"
+                            className="flex h-full min-h-[16px] items-center justify-center rounded-none font-semibold"
                             style={{
                               background: restStripeBg(entry),
+                              color: PROJECT_STRIPE_TEXT,
                               opacity: memorialCellOpacity,
                             }}
                             title={restStripeTitle(entry)}
-                          />
+                          >
+                            {isProject ? getDayOffLabel(entry) : null}
+                          </div>
                         </td>,
                       ]
                     }
