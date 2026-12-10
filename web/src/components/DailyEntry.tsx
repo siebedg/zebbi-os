@@ -18,11 +18,7 @@ import {
 } from '../lib/sessions'
 import {
   applyRestDay,
-  dayOffStripeBg,
   getDayOffKind,
-  getDayOffLabel,
-  isProjectDate,
-  PROJECT_STRIPE_BG,
   isKnownRestDate,
   isRestDay,
   REST_OTHER_STRIPE_BG,
@@ -48,13 +44,13 @@ import { FieldVisibilityPanel } from './FieldVisibilityPanel'
 import { useFieldVisibility } from '../hooks/useFieldVisibility'
 
 function initialRestDay(entry?: DailyEntry, date?: string): boolean {
-  if (entry && isSchoolDay(entry) && !isProjectDate(entry.date)) return false
+  if (entry && isSchoolDay(entry)) return false
   if (!entry) return isKnownRestDate(date ?? todayISO())
   return isRestDay(entry)
 }
 
 function initialSchoolDay(entry?: DailyEntry): boolean {
-  return entry ? isSchoolDay(entry) && !isProjectDate(entry.date) : false
+  return entry ? isSchoolDay(entry) : false
 }
 
 function SleepField({
@@ -145,7 +141,7 @@ export function DailyEntryForm({
   const [dayOffKind, setDayOffKind] = useState<DayOffKind>(() =>
     initial ? getDayOffKind(initial) : 'planned',
   )
-  const [dayOffLabel, setDayOffLabel] = useState(() => (initial && getDayOffLabel(initial)) ?? '')
+  const [dayOffLabel, setDayOffLabel] = useState(initial?.dayOffLabel ?? '')
   const [pasteText, setPasteText] = useState('')
   const [showPaste, setShowPaste] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -336,7 +332,7 @@ export function DailyEntryForm({
       ...(restDay
         ? {
             dayOffKind,
-            ...(dayOffKind !== 'planned' && dayOffLabel.trim()
+            ...(dayOffKind === 'other' && dayOffLabel.trim()
               ? { dayOffLabel: dayOffLabel.trim() }
               : {}),
           }
@@ -509,7 +505,6 @@ export function DailyEntryForm({
                     [
                       { id: 'planned' as const, label: 'Gepland', color: REST_STRIPE_BG },
                       { id: 'other' as const, label: 'Anders', color: REST_OTHER_STRIPE_BG },
-                      { id: 'project' as const, label: 'Project', color: PROJECT_STRIPE_BG },
                     ] as const
                   ).map((opt) => {
                     const on = dayOffKind === opt.id
@@ -537,10 +532,10 @@ export function DailyEntryForm({
                     )
                   })}
                 </div>
-                {dayOffKind !== 'planned' && (
+                {dayOffKind === 'other' && (
                   <Input
-                    label={dayOffKind === 'project' ? 'Welk project (optioneel)' : 'Waarom (optioneel)'}
-                    placeholder={dayOffKind === 'project' ? 'Anegria website, …' : 'verhuizen, ziek, …'}
+                    label="Waarom (optioneel)"
+                    placeholder="verhuizen, ziek, …"
                     value={dayOffLabel}
                     onChange={(e) => {
                       setDayOffLabel(e.target.value)
@@ -751,12 +746,10 @@ export function DailyEntryForm({
           <div className="space-y-2">
             <div
               className="h-3 rounded-full"
-              style={{ background: dayOffStripeBg(dayOffKind) }}
+              style={{ background: dayOffKind === 'other' ? REST_OTHER_STRIPE_BG : REST_STRIPE_BG }}
             />
             <p className="text-sm text-[var(--color-muted)]">
-              {dayOffKind === 'project'
-                ? `Projectdag${dayOffLabel.trim() ? `: ${dayOffLabel.trim()}` : ''}. Uren en timetable hoef je niet in te vullen.`
-                : dayOffKind === 'other'
+              {dayOffKind === 'other'
                 ? `Day off${dayOffLabel.trim() ? ` — ${dayOffLabel.trim()}` : ''} · geen deep work / timetable.`
                 : 'Rustdag — deep work en timetable zijn uitgeschakeld.'}
             </p>
@@ -921,10 +914,10 @@ export function DailyEntryForm({
             <div
               className="h-3 rounded-full"
               style={{
-                background: dayOffStripeBg(dayOffKind),
+                background: dayOffKind === 'other' ? REST_OTHER_STRIPE_BG : REST_STRIPE_BG,
               }}
             />
-            <p className="text-xs text-[var(--color-muted)]">{dayOffKind === 'project' ? 'Niet nodig op een projectdag' : 'Niet van toepassing op rustdagen'}</p>
+            <p className="text-xs text-[var(--color-muted)]">Niet van toepassing op rustdagen</p>
           </div>
         ) : schoolDay ? (
           <div className="space-y-2">
